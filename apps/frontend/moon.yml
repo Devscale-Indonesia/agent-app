@@ -1,0 +1,48 @@
+$schema: "https://moonrepo.dev/schemas/project.json"
+
+id: "frontend"
+language: "typescript"
+layer: "application"
+stack: "frontend"
+tags:
+  - "react"
+  - "vite"
+
+tasks:
+  dev:
+    command: "pnpm run dev"
+    preset: "server"
+    options:
+      envFile: "/.env"
+
+  build:
+    command: "pnpm run build"
+    inputs:
+      - "src/**/*"
+      - "public/**/*"
+      - "package.json"
+      - "tsconfig.json"
+      - "vite.config.ts"
+      - "/.env"
+    outputs:
+      - ".output"
+      - "dist"
+    options:
+      envFile: "/.env"
+
+  check:
+    command: "pnpm run check"
+
+  lint:
+    command: "pnpm run lint"
+
+  test:
+    command: "pnpm run test"
+    options:
+      envFile: "/.env"
+
+  preview:
+    command: "pnpm run preview"
+    preset: "server"
+    options:
+      envFile: "/.env"

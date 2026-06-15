@@ -1,0 +1,18 @@
+{
+  "name": "agent-app",
+  "private": true,
+  "packageManager": "pnpm@11.6.0",
+  "scripts": {
+    "dev": "moon run :dev",
+    "dev:frontend": "moon run frontend:dev",
+    "dev:backend": "moon run backend:dev",
+    "build": "moon run :build",
+    "check": "moon run :check",
+    "lint": "moon run :lint",
+    "test": "moon run :test",
+    "moon": "moon"
+  },
+  "devDependencies": {
+    "@moonrepo/cli": "^2.3.3"
+  }
+}

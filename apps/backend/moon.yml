@@ -1,0 +1,56 @@
+$schema: "https://moonrepo.dev/schemas/project.json"
+
+id: "backend"
+language: "python"
+layer: "application"
+stack: "backend"
+tags:
+  - "fastapi"
+  - "uv"
+
+tasks:
+  dev:
+    command: "uv run uvicorn app.main:app --reload --port 8000"
+    preset: "server"
+    toolchains: "system"
+    options:
+      envFile: "/.env"
+
+  start:
+    command: "uv run uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    preset: "server"
+    toolchains: "system"
+    options:
+      envFile: "/.env"
+
+  migrate:
+    command: "uv run alembic upgrade head"
+    toolchains: "system"
+    inputs:
+      - "alembic.ini"
+      - "alembic/**/*.py"
+      - "app/**/*.py"
+      - "pyproject.toml"
+      - "/pyproject.toml"
+      - "/uv.lock"
+      - "/.env"
+    options:
+      envFile: "/.env"
+
+  migration:
+    command: "uv run alembic revision"
+    toolchains: "system"
+    options:
+      envFile: "/.env"
+
+  check:
+    command: "uv run python -m compileall app"
+    toolchains: "system"
+    inputs:
+      - "app/**/*.py"
+      - "pyproject.toml"
+      - "/pyproject.toml"
+      - "/uv.lock"
+      - "/.env"
+    options:
+      envFile: "/.env"
