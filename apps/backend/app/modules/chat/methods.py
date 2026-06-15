@@ -8,7 +8,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from agents import Agent, Runner
-from agents.mcp import MCPServer, MCPServerStreamableHttp
+from agents.mcp import MCPServer, MCPServerStreamableHttp, MCPServerStreamableHttpParams
 from openai.types.responses import ResponseTextDeltaEvent
 
 from app.core.settings import settings
@@ -243,8 +243,17 @@ def _agent_instructions() -> str:
 
 def _mcp_server() -> MCPServerStreamableHttp:
     return MCPServerStreamableHttp(
-        params={"url": settings.mcp_server_url},
+        params=_mcp_server_params(),
         cache_tools_list=True,
         name=settings.mcp_server_label,
         require_approval=settings.mcp_require_approval,
     )
+
+
+def _mcp_server_params() -> MCPServerStreamableHttpParams:
+    params: MCPServerStreamableHttpParams = {"url": settings.mcp_server_url}
+
+    if settings.mcp_api_key:
+        params["headers"] = {"x-mcp-api-key": settings.mcp_api_key}
+
+    return params

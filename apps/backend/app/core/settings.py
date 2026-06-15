@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     tavily_api_key: str = ""
     mcp_server_label: str = "local_mcp"
     mcp_server_url: str = "http://127.0.0.1:8001/mcp"
+    mcp_api_key: str = ""
     mcp_require_approval: Literal["always", "never"] = "never"
 
     model_config: ClassVar[SettingsConfigDict] = SettingsConfigDict(
