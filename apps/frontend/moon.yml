@@ -25,7 +25,6 @@ tasks:
       - "vite.config.ts"
       - "/.env"
     outputs:
-      - ".output"
       - "dist"
     options:
       envFile: "/.env"

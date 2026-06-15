@@ -2,11 +2,13 @@ import ast
 import json
 import uuid
 from collections.abc import AsyncIterator
+from contextlib import suppress
 from datetime import datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from agents import Agent, Runner
+from agents.mcp import MCPServer, MCPServerStreamableHttp
 from openai.types.responses import ResponseTextDeltaEvent
 
 from app.core.settings import settings
@@ -20,12 +22,13 @@ from app.utils.sse import sse
 APP_TIMEZONE = ZoneInfo("Asia/Jakarta")
 
 
-def create_agent() -> Agent:
+def create_agent(mcp_servers: list[MCPServer]) -> Agent:
     return Agent(
         settings.agent_name,
         instructions=_agent_instructions(),
         model=settings.openai_model,
         tools=[search_web, scrape_url, crawl_site, extract_urls],
+        mcp_servers=mcp_servers,
     )
 
 
@@ -48,14 +51,19 @@ async def stream_chat(request: ChatRequest) -> tuple[str, AsyncIterator[str]]:
             }
         )
 
+        local_mcp_server: MCPServer | None = None
         tool_calls: dict[str, dict[str, Any]] = {}
-        result = Runner.run_streamed(
-            create_agent(),
-            input=message,
-            session=get_agent_session(session.session_id),
-        )
 
         try:
+            local_mcp_server = _mcp_server()
+            await local_mcp_server.connect()
+
+            result = Runner.run_streamed(
+                create_agent(mcp_servers=[local_mcp_server]),
+                input=message,
+                session=get_agent_session(session.session_id),
+            )
+
             async for event in result.stream_events():
                 if event.type == "raw_response_event" and isinstance(
                     event.data,
@@ -140,6 +148,10 @@ async def stream_chat(request: ChatRequest) -> tuple[str, AsyncIterator[str]]:
                     "errorText": "Chat request failed. Check the backend OpenAI configuration.",
                 }
             )
+        finally:
+            if local_mcp_server is not None:
+                with suppress(Exception):
+                    await local_mcp_server.cleanup()
 
         if text_open:
             yield sse({"type": "text-end", "id": text_id})
@@ -226,4 +238,13 @@ def _agent_instructions() -> str:
         "When the user says today, latest, recent, now, or current, interpret it "
         "using the current date above. For web searches about current facts, include "
         "the current year or full date in the search query when it helps avoid stale results."
+    )
+
+
+def _mcp_server() -> MCPServerStreamableHttp:
+    return MCPServerStreamableHttp(
+        params={"url": settings.mcp_server_url},
+        cache_tools_list=True,
+        name=settings.mcp_server_label,
+        require_approval=settings.mcp_require_approval,
     )

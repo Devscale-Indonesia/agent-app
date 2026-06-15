@@ -2,6 +2,7 @@ import type { UIMessage } from "ai";
 import { Trash2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import rehypeKatex from "rehype-katex";
+import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 
 import { useChatStream } from "../hooks/use-chat-stream";
@@ -306,7 +307,7 @@ function Markdown({ children }: { children: string }) {
 	return (
 		<div className="prose prose-invert prose-sm prose-zinc max-w-none text-zinc-100 prose-a:text-zinc-100 prose-code:text-zinc-200 prose-pre:bg-zinc-950">
 			<ReactMarkdown
-				remarkPlugins={[remarkMath]}
+				remarkPlugins={[remarkGfm, remarkMath]}
 				rehypePlugins={[rehypeKatex]}
 				components={{
 					p: ({ children }) => <p className="mb-4 last:mb-0">{children}</p>,
@@ -345,6 +346,27 @@ function Markdown({ children }: { children: string }) {
 						<blockquote className="mb-4 border-zinc-700 border-l-2 pl-4 text-zinc-400 last:mb-0">
 							{children}
 						</blockquote>
+					),
+					table: ({ children }) => (
+						<div className="mb-4 overflow-x-auto last:mb-0">
+							<table className="min-w-full border-collapse text-left text-sm">
+								{children}
+							</table>
+						</div>
+					),
+					thead: ({ children }) => (
+						<thead className="border-zinc-700 border-b text-zinc-300">
+							{children}
+						</thead>
+					),
+					tbody: ({ children }) => (
+						<tbody className="divide-y divide-zinc-800">{children}</tbody>
+					),
+					th: ({ children }) => (
+						<th className="px-3 py-2 font-medium text-zinc-200">{children}</th>
+					),
+					td: ({ children }) => (
+						<td className="px-3 py-2 align-top text-zinc-300">{children}</td>
 					),
 					hr: () => null,
 				}}

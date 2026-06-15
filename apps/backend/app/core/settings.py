@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import ClassVar
+from typing import ClassVar, Literal
 
 from dotenv import load_dotenv
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -35,6 +35,9 @@ class Settings(BaseSettings):
         "pages from one website."
     )
     tavily_api_key: str = ""
+    mcp_server_label: str = "local_mcp"
+    mcp_server_url: str = "http://127.0.0.1:8001/mcp"
+    mcp_require_approval: Literal["always", "never"] = "never"
 
     model_config: ClassVar[SettingsConfigDict] = SettingsConfigDict(
         env_prefix="",
